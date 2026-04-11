@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReplyIQ — Support Dashboard</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:      #0C447C;
+    --blue:      #185FA5;
+    --blue-lt:   #E6F1FB;
+    --blue-mid:  #B5D4F4;
+    --text:      #1a1a2e;
+    --text2:     #5a5a7a;
+    --text3:     #9090a8;
+    --border:    #e4e4ef;
+    --bg:        #f4f6fb;
+    --surface:   #ffffff;
+    --success:   #27500A;
+    --success-bg:#EAF3DE;
+    --warn:      #633806;
+    --warn-bg:   #FAEEDA;
+    --danger:    #791F1F;
+    --danger-bg: #FCEBEB;
+    --purple-bg: #EEEDFE;
+    --purple:    #3C3489;
+    --sidebar-w: 220px;
+    --header-h:  56px;
+  }
+
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0C447C 0%, #185FA5 60%, #378ADD 100%);
+  }
+  .login-box {
+    background: #fff; border-radius: 16px; padding: 40px 36px;
+    width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  }
+  .login-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+  .login-logo .icon { width: 38px; height: 38px; background: var(--blue-lt); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; }
+  .login-logo .icon svg { width: 22px; height: 22px; }
+  .login-logo h1 { font-size: 22px; font-weight: 700; color: var(--navy); }
+  .login-box h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .login-box p  { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 14px; font-family: inherit; color: var(--text);
+    background: #fff; transition: border-color .15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--blue);
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: .15s; font-family: inherit;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--navy); }
+  .btn-ghost   { background: transparent; color: var(--text2); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg); }
+  .btn-success { background: var(--success-bg); color: var(--success); border: 1px solid #c0dd97; }
+  .btn-success:hover { background: #c0dd97; }
+  .btn-danger  { background: var(--danger-bg); color: var(--danger); border: 1px solid #f7c1c1; }
+  .btn-danger:hover  { background: #f7c1c1; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-full { width: 100%; justify-content: center; }
+  .err-msg { color: var(--danger); font-size: 12px; margin-top: 8px; }
+
+  /* ── APP SHELL ── */
+  #app { display: none; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-w);
+    background: var(--navy); color: #fff; display: flex; flex-direction: column;
+    z-index: 100;
+  }
+  .sidebar-top { padding: 0 16px; height: var(--header-h); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .sidebar-logo { font-size: 18px; font-weight: 700; color: #fff; }
+  .sidebar-logo span { color: #85B7EB; }
+  .sidebar-nav { flex: 1; padding: 12px 8px; overflow-y: auto; }
+  .nav-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .08em; padding: 12px 10px 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px;
+    cursor: pointer; color: rgba(255,255,255,.75); font-size: 13px; font-weight: 500;
+    transition: .15s; margin-bottom: 2px; position: relative;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,.15); color: #fff; }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; background: #E24B4A; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+  }
+  .sidebar-bottom { padding: 12px 8px; border-top: 1px solid rgba(255,255,255,.1); }
+  .agent-info { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+  .agent-info:hover { background: rgba(255,255,255,.1); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--blue-mid); color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .agent-name { font-size: 12px; font-weight: 600; color: #fff; }
+  .agent-role { font-size: 11px; color: rgba(255,255,255,.5); }
+
+  /* MAIN */
+  .main { margin-left: var(--sidebar-w); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { height: var(--header-h); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; flex-shrink: 0; }
+  .topbar-title { font-size: 16px; font-weight: 700; color: var(--text); flex: 1; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* TABS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* STAT CARDS */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border-radius: 12px; padding: 18px; border: 1px solid var(--border); }
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .stat-val { font-size: 28px; font-weight: 700; color: var(--text); }
+  .stat-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+  /* QUEUE */
+  .queue-filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-btn { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: var(--surface); color: var(--text2); transition: .15s; }
+  .filter-btn.active { background: var(--blue-lt); border-color: var(--blue-mid); color: var(--navy); }
+  .msg-list { display: flex; flex-direction: column; gap: 10px; }
+  .msg-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; cursor: pointer; transition: .15s; display: flex; align-items: flex-start; gap: 14px;
+  }
+  .msg-card:hover { border-color: var(--blue-mid); box-shadow: 0 2px 12px rgba(24,95,165,.08); }
+  .msg-card.selected { border-color: var(--blue); box-shadow: 0 2px 12px rgba(24,95,165,.12); }
+  .ch-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .ch-email    { background: var(--blue-lt); }
+  .ch-whatsapp { background: #EAF3DE; }
+  .ch-sms      { background: var(--warn-bg); }
+  .msg-body { flex: 1; min-width: 0; }
+  .msg-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .msg-from { font-weight: 700; font-size: 13px; color: var(--text); }
+  .msg-time { font-size: 11px; color: var(--text3); margin-left: auto; }
+  .msg-subject { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .msg-preview { font-size: 12px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: .04em; flex-shrink: 0; }
+  .s-pending  { background: var(--warn-bg);    color: var(--warn); }
+  .s-sent     { background: var(--success-bg); color: var(--success); }
+  .s-resolved { background: var(--blue-lt);    color: var(--navy); }
+
+  /* DETAIL PANEL */
+  .detail-panel {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 540px;
+    background: var(--surface); border-left: 1px solid var(--border); z-index: 200;
+    display: flex; flex-direction: column; transform: translateX(100%); transition: transform .25s ease;
+  }
+  .detail-panel.open { transform: translateX(0); }
+  .panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .panel-header h3 { flex: 1; font-size: 15px; font-weight: 700; }
+  .panel-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text2); padding: 4px; border-radius: 6px; }
+  .panel-close:hover { background: var(--bg); }
+  .panel-body { flex: 1; overflow-y: auto; padding: 20px; }
+  .panel-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-shrink: 0; }
+  .info-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; }
+  .info-row .lbl { color: var(--text2); font-weight: 600; min-width: 80px; }
+  .info-row .val { color: var(--text); }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .section-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); margin-bottom: 8px; }
+  .customer-msg-box { background: var(--bg); border-radius: 8px; padding: 14px; font-size: 13px; color: var(--text); line-height: 1.65; white-space: pre-wrap; margin-bottom: 16px; }
+  .draft-box { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; font-family: inherit; line-height: 1.65; color: var(--text); resize: vertical; min-height: 180px; transition: border-color .15s; }
+  .draft-box:focus { outline: none; border-color: var(--blue); }
+  .kb-chip { display: inline-block; font-size: 11px; padding: 3px 10px; background: var(--blue-lt); color: var(--navy); border-radius: 20px; margin: 2px; }
+  .sent-note { background: var(--success-bg); border: 1px solid #c0dd97; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--success); margin-top: 8px; }
+
+  /* KB */
+  .kb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .kb-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .kb-card-title { font-weight: 700; font-size: 14px; color: var(--text); }
+  .kb-card-cat { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--purple-bg); color: var(--purple); font-weight: 600; display: inline-block; }
+  .kb-card-body { font-size: 12px; color: var(--text2); line-height: 1.6; flex: 1; }
+  .kb-card-actions { display: flex; gap: 6px; margin-top: 4px; }
+  .search-bar { display: flex; gap: 8px; margin-bottom: 20px; }
+  .search-bar input { flex: 1; padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; }
+  .search-bar input:focus { outline: none; border-color: var(--blue); }
+
+  /* SIMULATOR */
+  .simulator-wrap { max-width: 560px; }
+  .simulator-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+  .simulator-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .simulator-card p  { font-size: 12px; color: var(--text2); margin-bottom: 16px; }
+  .preset-msgs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .preset-btn { padding: 5px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; font-size: 11px; cursor: pointer; color: var(--text2); transition: .15s; }
+  .preset-btn:hover { background: var(--blue-lt); border-color: var(--blue-mid); color: var(--navy); }
+  .result-box { background: var(--success-bg); border: 1px solid #c0dd97; border-radius: 8px; padding: 12px; font-size: 13px; color: var(--success); margin-top: 12px; display: none; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 500; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border-radius: 14px; padding: 28px; width: 480px; max-width: 95vw; }
+  .modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .modal p  { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+  .toast { padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #fff; opacity: 0; transform: translateY(8px); transition: .25s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast-success { background: #27500A; }
+  .toast-error   { background: #791F1F; }
+  .toast-info    { background: var(--navy); }
+
+  /* MISC */
+  .empty { text-align: center; padding: 60px 20px; color: var(--text3); }
+  .empty .em-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+  hr.dv { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .overlay-dim { position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 199; display: none; }
+  .overlay-dim.open { display: block; }
+
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 60px; }
+    .nav-item span, .agent-name, .agent-role, .nav-label, .sidebar-logo { display: none; }
+    .nav-item { justify-content: center; }
+    .stat-grid { grid-template-columns: repeat(2,1fr); }
+    .detail-panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" fill="#185FA5"/>
+          <path d="M8 10H16M8 14H13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="18" cy="6" r="3" fill="#EF9F27"/>
+        </svg>
+      </div>
+      <h1>Reply<span style="color:#185FA5">IQ</span></h1>
+    </div>
+    <h2>Welcome back</h2>
+    <p>Sign in to your support dashboard</p>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="login-email" value="admin@replyiq.io" placeholder="your@email.com"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" value="admin123" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter') doLogin()"/>
+    </div>
+    <div id="login-err" class="err-msg"></div>
+    <button class="btn btn-primary btn-full" style="margin-top:16px" onclick="doLogin()">Sign In →</button>
+    <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:14px">
+      Admin: admin@replyiq.io / admin123 &nbsp;·&nbsp; Agent: agent@replyiq.io / agent123
+    </p>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" fill="#85B7EB"/>
+        <path d="M8 10H16M8 14H13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="18" cy="6" r="3" fill="#EF9F27"/>
+      </svg>
+      <span class="sidebar-logo">Reply<span>IQ</span></span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
+        <span class="icon">📊</span><span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="showView('queue')" id="nav-queue">
+        <span class="icon">📥</span><span>To-Do Queue</span>
+        <span class="nav-badge" id="pending-badge">0</span>
+      </div>
+      <div class="nav-item" onclick="showView('threads')" id="nav-threads">
+        <span class="icon">💬</span><span>All Threads</span>
+      </div>
+
+      <div class="nav-label">Knowledge</div>
+      <div class="nav-item" onclick="showView('kb')" id="nav-kb">
+        <span class="icon">📚</span><span>Knowledge Base</span>
+      </div>
+
+      <div class="nav-label">Tools</div>
+      <div class="nav-item" onclick="showView('simulator')" id="nav-simulator">
+        <span class="icon">🧪</span><span>Test Simulator</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="agent-info" onclick="doLogout()">
+        <div class="avatar" id="agent-avatar">A</div>
+        <div>
+          <div class="agent-name" id="agent-name-disp">Admin</div>
+          <div class="agent-role" id="agent-role-disp">admin · logout</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="stat-grid" id="stat-grid"></div>
+        <div id="recent-queue-section"></div>
+      </div>
+
+      <!-- QUEUE -->
+      <div class="view" id="view-queue">
+        <div class="queue-filters">
+          <div class="filter-btn active" onclick="setQueueFilter('pending', this)">⏳ Pending</div>
+          <div class="filter-btn" onclick="setQueueFilter('sent', this)">✅ Sent</div>
+          <div class="filter-btn" onclick="setQueueFilter('resolved', this)">📁 Resolved</div>
+          <div class="filter-btn" onclick="setQueueFilter('all', this)">All</div>
+          <div class="filter-btn" onclick="setChannelFilter('email', this)">📧 Email</div>
+          <div class="filter-btn" onclick="setChannelFilter('whatsapp', this)">📱 WhatsApp</div>
+          <div class="filter-btn" onclick="setChannelFilter('sms', this)">💬 SMS</div>
+        </div>
+        <div class="msg-list" id="queue-list"></div>
+      </div>
+
+      <!-- ALL THREADS -->
+      <div class="view" id="view-threads">
+        <div class="search-bar">
+          <input type="text" id="thread-search" placeholder="Search by name, message, channel…" oninput="renderThreads()"/>
+        </div>
+        <div class="msg-list" id="threads-list"></div>
+      </div>
+
+      <!-- KB -->
+      <div class="view" id="view-kb">
+        <div class="search-bar">
+          <input type="text" id="kb-search" placeholder="Search knowledge base…" oninput="renderKB()"/>
+          <button class="btn btn-primary" onclick="openKBModal()">+ Add Entry</button>
+        </div>
+        <div class="kb-grid" id="kb-grid"></div>
+      </div>
+
+      <!-- SIMULATOR -->
+      <div class="view" id="view-simulator">
+        <div class="simulator-wrap">
+          <div class="simulator-card">
+            <h3>📧 Simulate Email</h3>
+            <p>Send a test email webhook to trigger AI draft generation.</p>
+            <div class="form-group"><label>From Email</label>
+              <input type="email" id="sim-email-from" value="customer@example.com"/></div>
+            <div class="form-group"><label>Subject</label>
+              <input type="text" id="sim-email-subject" value="Question about my order"/></div>
+            <div class="form-group"><label>Message</label>
+              <textarea id="sim-email-body" rows="3">Hi, I want to request a refund for my order placed last week. How do I proceed?</textarea></div>
+            <div class="preset-msgs">
+              <div class="preset-btn" onclick="setPreset('email','I want to return my product and get a refund.')">Refund request</div>
+              <div class="preset-btn" onclick="setPreset('email','Where is my order? It has been 7 days.')">Track order</div>
+              <div class="preset-btn" onclick="setPreset('email','I forgot my password and cannot login.')">Password reset</div>
+              <div class="preset-btn" onclick="setPreset('email','My product stopped working after 2 months.')">Warranty claim</div>
+              <div class="preset-btn" onclick="setPreset('email','My payment failed but money was deducted.')">Payment issue</div>
+            </div>
+            <button class="btn btn-primary" onclick="simulateSend('email')">Send Test Email Webhook</button>
+            <div class="result-box" id="res-email"></div>
+          </div>
+
+          <div class="simulator-card">
+            <h3>📱 Simulate WhatsApp</h3>
+            <p>Send a test WhatsApp webhook (Twilio format).</p>
+            <div class="form-group"><label>From Number</label>
+              <input type="text" id="sim-wa-from" value="whatsapp:+919876543210"/></div>
+            <div class="form-group"><label>Customer Name</label>
+              <input type="text" id="sim-wa-name" value="Rahul Sharma"/></div>
+            <div class="form-group"><label>Message</label>
+              <textarea id="sim-wa-body" rows="3">Hi, can you tell me about your cancellation policy?</textarea></div>
+            <div class="preset-msgs">
+              <div class="preset-btn" onclick="setPreset('whatsapp','Can I cancel my order? I placed it 1 hour ago.')">Cancel order</div>
+              <div class="preset-btn" onclick="setPreset('whatsapp','What payment methods do you accept?')">Payment methods</div>
+              <div class="preset-btn" onclick="setPreset('whatsapp','My product has a defect, what should I do?')">Product defect</div>
+            </div>
+            <button class="btn btn-primary" onclick="simulateSend('whatsapp')">Send Test WhatsApp Webhook</button>
+            <div class="result-box" id="res-whatsapp"></div>
+          </div>
+
+          <div class="simulator-card">
+            <h3>💬 Simulate SMS</h3>
+            <p>Send a test SMS webhook (Twilio format).</p>
+            <div class="form-group"><label>From Number</label>
+              <input type="text" id="sim-sms-from" value="+918765432109"/></div>
+            <div class="form-group"><label>Message</label>
+              <textarea id="sim-sms-body" rows="3">When will my order arrive? Order #12345</textarea></div>
+            <div class="preset-msgs">
+              <div class="preset-btn" onclick="setPreset('sms','Order delivery status please.')">Delivery status</div>
+              <div class="preset-btn" onclick="setPreset('sms','Refund not received yet.')">Refund status</div>
+            </div>
+            <button class="btn btn-primary" onclick="simulateSend('sms')">Send Test SMS Webhook</button>
+            <div class="result-box" id="res-sms"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- Detail Panel -->
+<div class="overlay-dim" id="dim" onclick="closePanel()"></div>
+<div class="detail-panel" id="detail-panel">
+  <div class="panel-header">
+    <div>
+      <h3 id="panel-title">Message Detail</h3>
+      <div id="panel-sub" style="font-size:12px;color:var(--text2)"></div>
+    </div>
+    <button class="panel-close" onclick="closePanel()">✕</button>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+  <div class="panel-footer" id="panel-footer"></div>
+</div>
+
+<!-- KB Modal -->
+<div class="modal-overlay" id="kb-modal">
+  <div class="modal">
+    <h3 id="kb-modal-title">Add Knowledge Base Entry</h3>
+    <p>This entry will be used by AI to generate accurate customer reply drafts.</p>
+    <input type="hidden" id="kb-edit-id"/>
+    <div class="form-group"><label>Title</label>
+      <input type="text" id="kb-title" placeholder="e.g. Return Policy"/></div>
+    <div class="form-group"><label>Category</label>
+      <select id="kb-category">
+        <option>General</option><option>Billing</option><option>Orders</option>
+        <option>Products</option><option>Account</option><option>Shipping</option><option>Technical</option>
+      </select></div>
+    <div class="form-group"><label>Content</label>
+      <textarea id="kb-content" rows="5" placeholder="Write the full explanation that the AI will use…"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeKBModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveKBEntry()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let token       = localStorage.getItem('riq_token') || null;
+let currentAgent = null;
+let currentView  = 'dashboard';
+let queueFilter  = 'pending';
+let channelFilter = null;
+let selectedMsgId = null;
+let allMessages   = [];
+
+// ══════════════════════════════════════
+//  API
+// ══════════════════════════════════════
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+  if (body)  opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  if (res.status === 401) { doLogout(); return null; }
+  return res.json();
+}
+
+// ══════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value.trim();
+  document.getElementById('login-err').textContent = '';
+  const data = await api('POST', '/api/auth/login', { email, password: pass });
+  if (!data || data.error) {
+    document.getElementById('login-err').textContent = data?.error || 'Login failed';
+    return;
+  }
+  token = data.token;
+  currentAgent = data.agent;
+  localStorage.setItem('riq_token', token);
+  bootApp();
+}
+
+function doLogout() {
+  if (token) api('POST', '/api/auth/logout', {});
+  token = null; currentAgent = null;
+  localStorage.removeItem('riq_token');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// ══════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════
+async function bootApp() {
+  if (!token) return;
+  const me = await api('GET', '/api/auth/me');
+  if (!me || me.error) { doLogout(); return; }
+  currentAgent = me;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('agent-avatar').textContent = me.name[0].toUpperCase();
+  document.getElementById('agent-name-disp').textContent = me.name;
+  document.getElementById('agent-role-disp').textContent = me.role + ' · logout';
+  await refreshAll();
+  showView('dashboard');
+  setInterval(refreshAll, 8000); // auto-refresh every 8s
+}
+
+async function refreshAll() {
+  const [msgs, stats] = await Promise.all([
+    api('GET', '/api/queue'),
+    api('GET', '/api/stats')
+  ]);
+  if (msgs) allMessages = msgs;
+  if (stats) {
+    const b = document.getElementById('pending-badge');
+    if (b) b.textContent = stats.pending;
+    renderDashboard(stats);
+  }
+  if (currentView === 'queue')   renderQueue();
+  if (currentView === 'threads') renderThreads();
+}
+
+// ══════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════
+function showView(name) {
+  currentView = name;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + name)?.classList.add('active');
+  const titles = { dashboard:'Dashboard', queue:'To-Do Queue', threads:'All Threads', kb:'Knowledge Base', simulator:'Test Simulator' };
+  document.getElementById('page-title').textContent = titles[name] || name;
+  const ta = document.getElementById('topbar-actions');
+  ta.innerHTML = '';
+  if (name === 'queue') {
+    ta.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="refreshAll()">↻ Refresh</button>`;
+  }
+  if (name === 'queue')   renderQueue();
+  if (name === 'threads') renderThreads();
+  if (name === 'kb')      renderKB();
+}
+
+// ══════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════
+function renderDashboard(stats) {
+  const sg = document.getElementById('stat-grid');
+  sg.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Messages</div>
+      <div class="stat-val">${stats.total}</div>
+      <div class="stat-sub">All channels</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">⏳ Pending</div>
+      <div class="stat-val" style="color:var(--warn)">${stats.pending}</div>
+      <div class="stat-sub">Need your reply</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">✅ Sent</div>
+      <div class="stat-val" style="color:var(--success)">${stats.sent}</div>
+      <div class="stat-sub">Replied by agents</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">📚 KB Entries</div>
+      <div class="stat-val" style="color:var(--navy)">${stats.kb}</div>
+      <div class="stat-sub">AI knowledge sources</div>
+    </div>
+  `;
+  const recent = allMessages.filter(m => m.status === 'pending').slice(0,5);
+  const rs = document.getElementById('recent-queue-section');
+  rs.innerHTML = `
+    <div style="font-size:15px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">
+      Recent Pending
+      ${recent.length ? `<button class="btn btn-ghost btn-sm" onclick="showView('queue')">View all →</button>` : ''}
+    </div>
+    <div class="msg-list">${recent.length ? recent.map(m => msgCardHTML(m)).join('') : emptyHTML('No pending messages 🎉', 'All caught up!')}</div>
+  `;
+  document.querySelectorAll('.msg-card').forEach(card => {
+    card.addEventListener('click', () => openPanel(card.dataset.id));
+  });
+}
+
+// ══════════════════════════════════════
+//  QUEUE
+// ══════════════════════════════════════
+function setQueueFilter(status, el) {
+  queueFilter = status === 'all' ? null : status;
+  channelFilter = null;
+  document.querySelectorAll('#view-queue .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderQueue();
+}
+
+function setChannelFilter(ch, el) {
+  channelFilter = channelFilter === ch ? null : ch;
+  el.classList.toggle('active');
+  renderQueue();
+}
+
+function renderQueue() {
+  let msgs = [...allMessages];
+  if (queueFilter)   msgs = msgs.filter(m => m.status  === queueFilter);
+  if (channelFilter) msgs = msgs.filter(m => m.channel === channelFilter);
+  const list = document.getElementById('queue-list');
+  list.innerHTML = msgs.length ? msgs.map(m => msgCardHTML(m)).join('') : emptyHTML('No messages here', 'Use the Test Simulator to create messages.');
+  list.querySelectorAll('.msg-card').forEach(card => {
+    card.addEventListener('click', () => openPanel(card.dataset.id));
+  });
+}
+
+// ══════════════════════════════════════
+//  THREADS
+// ══════════════════════════════════════
+function renderThreads() {
+  const q = (document.getElementById('thread-search')?.value || '').toLowerCase();
+  let msgs = [...allMessages];
+  if (q) msgs = msgs.filter(m =>
+    m.fromName.toLowerCase().includes(q) || m.from.toLowerCase().includes(q) ||
+    m.text.toLowerCase().includes(q) || m.channel.includes(q)
+  );
+  const list = document.getElementById('threads-list');
+  list.innerHTML = msgs.length ? msgs.map(m => msgCardHTML(m)).join('') : emptyHTML('No threads found', '');
+  list.querySelectorAll('.msg-card').forEach(card => {
+    card.addEventListener('click', () => openPanel(card.dataset.id));
+  });
+}
+
+// ══════════════════════════════════════
+//  MESSAGE CARD HTML
+// ══════════════════════════════════════
+const chEmoji = { email: '📧', whatsapp: '📱', sms: '💬' };
+const chClass  = { email: 'ch-email', whatsapp: 'ch-whatsapp', sms: 'ch-sms' };
+
+function msgCardHTML(m) {
+  const sel = m.id === selectedMsgId ? ' selected' : '';
+  const ago = timeAgo(m.createdAt);
+  return `
+    <div class="msg-card${sel}" data-id="${m.id}">
+      <div class="ch-icon ${chClass[m.channel]}">${chEmoji[m.channel]}</div>
+      <div class="msg-body">
+        <div class="msg-top">
+          <span class="msg-from">${esc(m.fromName)}</span>
+          <span class="status-badge s-${m.status}">${m.status}</span>
+          <span class="msg-time">${ago}</span>
+        </div>
+        <div class="msg-subject">${esc(m.subject)}</div>
+        <div class="msg-preview">${esc(m.text)}</div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════
+//  DETAIL PANEL
+// ══════════════════════════════════════
+function openPanel(id) {
+  selectedMsgId = id;
+  const msg = allMessages.find(m => m.id === id);
+  if (!msg) return;
+  document.querySelectorAll('.msg-card').forEach(c => c.classList.toggle('selected', c.dataset.id === id));
+
+  const panel = document.getElementById('detail-panel');
+  document.getElementById('panel-title').textContent = msg.subject;
+  document.getElementById('panel-sub').textContent = `${chEmoji[msg.channel]} ${msg.channel.toUpperCase()} · ${timeAgo(msg.createdAt)}`;
+
+  const sources = msg.kbSources?.length
+    ? msg.kbSources.map(s => `<span class="kb-chip">${esc(s)}</span>`).join('')
+    : '<span style="color:var(--text3);font-size:12px">None matched</span>';
+
+  const sentNote = msg.status === 'sent'
+    ? `<div class="sent-note">✅ Reply sent by <strong>${esc(msg.sentBy)}</strong> at ${new Date(msg.sentAt).toLocaleString()}</div>`
+    : '';
+
+  document.getElementById('panel-body').innerHTML = `
+    <div class="info-row"><span class="lbl">From</span><span class="val">${esc(msg.fromName)} (${esc(msg.from)})</span></div>
+    <div class="info-row"><span class="lbl">Channel</span><span class="val">${chEmoji[msg.channel]} ${msg.channel}</span></div>
+    <div class="info-row"><span class="lbl">Status</span><span class="val"><span class="status-badge s-${msg.status}">${msg.status}</span></span></div>
+    <div class="info-row"><span class="lbl">Received</span><span class="val">${new Date(msg.createdAt).toLocaleString()}</span></div>
+    <hr class="dv"/>
+    <div class="section-h">Customer Message</div>
+    <div class="customer-msg-box">${esc(msg.text)}</div>
+    <div class="section-h">KB Sources Used by AI</div>
+    <div style="margin-bottom:16px">${sources}</div>
+    <div class="section-h" style="display:flex;justify-content:space-between;align-items:center">
+      AI Draft (editable)
+      ${msg.status === 'pending' ? `<button class="btn btn-ghost btn-sm" onclick="regenerateDraft('${msg.id}')">↻ Regenerate</button>` : ''}
+    </div>
+    <textarea class="draft-box" id="draft-area" ${msg.status !== 'pending' ? 'readonly' : ''}
+      onchange="saveDraft('${msg.id}', this.value)"
+      oninput="saveDraft('${msg.id}', this.value)"
+    >${esc(msg.editedDraft)}</textarea>
+    ${sentNote}
+  `;
+
+  const footer = document.getElementById('panel-footer');
+  if (msg.status === 'pending') {
+    footer.innerHTML = `
+      <button class="btn btn-success" style="flex:1" onclick="sendReply('${msg.id}')">✅ Approve &amp; Send</button>
+      <button class="btn btn-ghost" onclick="resolveMsg('${msg.id}')">📁 Resolve</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteMsg('${msg.id}')">🗑</button>
+    `;
+  } else if (msg.status === 'sent') {
+    footer.innerHTML = `
+      <button class="btn btn-ghost" onclick="resolveMsg('${msg.id}')">📁 Mark Resolved</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteMsg('${msg.id}')">🗑</button>
+    `;
+  } else {
+    footer.innerHTML = `<button class="btn btn-danger btn-sm" onclick="deleteMsg('${msg.id}')">🗑 Delete</button>`;
+  }
+
+  panel.classList.add('open');
+  document.getElementById('dim').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('detail-panel').classList.remove('open');
+  document.getElementById('dim').classList.remove('open');
+  selectedMsgId = null;
+  document.querySelectorAll('.msg-card').forEach(c => c.classList.remove('selected'));
+}
+
+let draftTimer = null;
+function saveDraft(id, val) {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    api('PATCH', `/api/queue/${id}/draft`, { draft: val });
+    const msg = allMessages.find(m => m.id === id);
+    if (msg) msg.editedDraft = val;
+  }, 600);
+}
+
+async function sendReply(id) {
+  const area = document.getElementById('draft-area');
+  if (area) await api('PATCH', `/api/queue/${id}/draft`, { draft: area.value });
+  const res = await api('POST', `/api/queue/${id}/send`);
+  if (res && !res.error) {
+    const msg = allMessages.find(m => m.id === id);
+    if (msg) { msg.status = 'sent'; msg.sentAt = res.sentAt; msg.sentBy = res.sentBy; }
+    toast('Reply sent successfully!', 'success');
+    await refreshAll();
+    openPanel(id);
+  }
+}
+
+async function resolveMsg(id) {
+  await api('POST', `/api/queue/${id}/resolve`);
+  const msg = allMessages.find(m => m.id === id);
+  if (msg) msg.status = 'resolved';
+  toast('Marked as resolved', 'info');
+  closePanel();
+  await refreshAll();
+}
+
+async function deleteMsg(id) {
+  if (!confirm('Delete this message?')) return;
+  await api('DELETE', `/api/queue/${id}`);
+  allMessages = allMessages.filter(m => m.id !== id);
+  toast('Message deleted', 'info');
+  closePanel();
+  renderQueue(); renderThreads();
+  const stats = await api('GET', '/api/stats');
+  if (stats) renderDashboard(stats);
+}
+
+async function regenerateDraft(id) {
+  toast('Regenerating draft…', 'info');
+  const res = await api('POST', `/api/queue/${id}/regenerate`);
+  if (res && !res.error) {
+    const msg = allMessages.find(m => m.id === id);
+    if (msg) { msg.aiDraft = res.aiDraft; msg.editedDraft = res.editedDraft; msg.kbSources = res.kbSources; }
+    toast('Draft regenerated', 'success');
+    openPanel(id);
+  }
+}
+
+// ══════════════════════════════════════
+//  KNOWLEDGE BASE
+// ══════════════════════════════════════
+async function renderKB() {
+  const q = document.getElementById('kb-search')?.value?.trim() || '';
+  const url = q ? `/api/kb?q=${encodeURIComponent(q)}` : '/api/kb';
+  const entries = await api('GET', url);
+  const grid = document.getElementById('kb-grid');
+  if (!entries || !entries.length) { grid.innerHTML = emptyHTML('No KB entries', 'Add your first entry using the button above.'); return; }
+  grid.innerHTML = entries.map(k => `
+    <div class="kb-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div class="kb-card-title">${esc(k.title)}</div>
+        <span class="kb-card-cat">${esc(k.category)}</span>
+      </div>
+      <div class="kb-card-body">${esc(k.content)}</div>
+      <div class="kb-card-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editKB('${k.id}','${esc(k.title)}','${esc(k.category)}',${JSON.stringify(k.content).replace(/'/g,"&#39;")})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteKB('${k.id}')">🗑 Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openKBModal(id, title, cat, content) {
+  document.getElementById('kb-modal-title').textContent = id ? 'Edit Entry' : 'Add Knowledge Base Entry';
+  document.getElementById('kb-edit-id').value    = id || '';
+  document.getElementById('kb-title').value      = title || '';
+  document.getElementById('kb-category').value   = cat || 'General';
+  document.getElementById('kb-content').value    = content || '';
+  document.getElementById('kb-modal').classList.add('open');
+}
+
+function editKB(id, title, cat, content) { openKBModal(id, title, cat, content); }
+
+function closeKBModal() { document.getElementById('kb-modal').classList.remove('open'); }
+
+async function saveKBEntry() {
+  const id      = document.getElementById('kb-edit-id').value;
+  const title   = document.getElementById('kb-title').value.trim();
+  const content = document.getElementById('kb-content').value.trim();
+  const category = document.getElementById('kb-category').value;
+  if (!title || !content) { toast('Title and content are required', 'error'); return; }
+  if (id) {
+    await api('PUT', `/api/kb/${id}`, { title, content, category });
+    toast('Entry updated', 'success');
+  } else {
+    await api('POST', '/api/kb', { title, content, category });
+    toast('Entry added', 'success');
+  }
+  closeKBModal();
+  renderKB();
+}
+
+async function deleteKB(id) {
+  if (!confirm('Delete this KB entry?')) return;
+  await api('DELETE', `/api/kb/${id}`);
+  toast('Entry deleted', 'info');
+  renderKB();
+}
+
+// ══════════════════════════════════════
+//  SIMULATOR
+// ══════════════════════════════════════
+function setPreset(channel, text) {
+  if (channel === 'email')    { document.getElementById('sim-email-body').value = text; }
+  if (channel === 'whatsapp') { document.getElementById('sim-wa-body').value    = text; }
+  if (channel === 'sms')      { document.getElementById('sim-sms-body').value   = text; }
+}
+
+async function simulateSend(channel) {
+  let body = {};
+  if (channel === 'email') {
+    body = { from: document.getElementById('sim-email-from').value, subject: document.getElementById('sim-email-subject').value, text: document.getElementById('sim-email-body').value };
+  } else if (channel === 'whatsapp') {
+    body = { From: document.getElementById('sim-wa-from').value, ProfileName: document.getElementById('sim-wa-name').value, Body: document.getElementById('sim-wa-body').value };
+  } else {
+    body = { From: document.getElementById('sim-sms-from').value, Body: document.getElementById('sim-sms-body').value };
+  }
+  const res = await fetch(`/webhooks/${channel}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await res.json();
+  const box = document.getElementById('res-' + channel);
+  box.style.display = 'block';
+  box.textContent   = `✅ Message received! Message ID: ${data.messageId}. Check the Queue tab for the AI draft.`;
+  toast('Message sent to queue!', 'success');
+  await refreshAll();
+}
+
+// ══════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  requestAnimationFrame(() => { requestAnimationFrame(() => el.classList.add('show')); });
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+// ══════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════
+function esc(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function emptyHTML(title, sub) {
+  return `<div class="empty"><div class="em-icon">📭</div><p><strong>${title}</strong></p><p>${sub}</p></div>`;
+}
+
+function timeAgo(date) {
+  const diff = Date.now() - new Date(date).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1)  return 'just now';
+  if (m < 60) return m + 'm ago';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + 'h ago';
+  return Math.floor(h / 24) + 'd ago';
+}
+
+// ══════════════════════════════════════
+//  AUTO LOGIN (if token saved)
+// ══════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  if (token) bootApp();
+});
+</script>
+</body>
+</html>
